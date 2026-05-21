@@ -1,0 +1,2353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JUAN CAFÉ POS SYSTEM</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+
+<style>
+
+:root{
+  --bg:#f4ede6;
+  --brown:#8b4f32;
+  --brown2:#6d3d26;
+  --green:#22c55e;
+  --red:#ef4444;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial,sans-serif;
+}
+
+body{
+  background:var(--bg);
+  overflow:hidden;
+}
+
+.app{
+  display:grid;
+  grid-template-columns:1.5fr 1fr;
+  height:100vh;
+}
+
+.left{
+  padding:20px;
+  overflow:auto;
+}
+
+.right{
+  background:white;
+  border-left:4px solid var(--brown);
+  display:flex;
+  flex-direction:column;
+  height:100vh;  
+}
+
+.top-dashboard{
+  margin-bottom:20px;
+}
+
+.brand{
+  background:white;
+  border-radius:20px;
+  padding:20px;
+  margin-bottom:20px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  box-shadow:0 8px 20px rgba(0,0,0,.08);
+}
+
+.logo-img{
+  max-width:320px;
+  width:100%;
+  object-fit:contain;
+}
+
+.dashboard-cards{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+}
+
+.dash-card{
+  background:white;
+  border-radius:18px;
+  padding:20px;
+  box-shadow:0 8px 20px rgba(0,0,0,.08);
+}
+
+.dash-card h3{
+  color:var(--brown);
+  margin-bottom:10px;
+  font-size:15px;
+}
+
+.dash-card p{
+  font-size:28px;
+  font-weight:bold;
+  color:var(--brown2);
+}
+
+.search{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:12px;
+  margin-bottom:20px;
+  background:white;
+  box-shadow:0 5px 15px rgba(0,0,0,.1);
+}
+
+.categories{
+  display:flex;
+  gap:10px;
+  margin-bottom:20px;
+  flex-wrap:wrap;
+}
+
+.cat{
+  border:none;
+  padding:10px 18px;
+  border-radius:999px;
+  background:white;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.cat.active{
+  background:var(--brown);
+  color:white;
+}
+
+.products{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:16px;
+}
+
+.card{
+  background:white;
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 8px 20px rgba(0,0,0,.08);
+}
+
+.card img{
+  width:100%;
+  height:170px;
+  object-fit:cover;
+}
+
+.card-body{
+  padding:14px;
+}
+
+.card h3{
+  margin-bottom:10px;
+  color:var(--brown2);
+}
+
+.size-buttons{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+
+.size-buttons button{
+  flex:1;
+  border:none;
+  background:var(--brown);
+  color:white;
+  padding:10px;
+  border-radius:10px;
+  cursor:pointer;
+  font-size:12px;
+}
+
+.cart-header{
+  padding:20px;
+  border-bottom:1px solid #ddd;
+}
+
+.cart-items{
+  flex:1;
+  overflow:auto;
+  padding:20px;
+}
+
+.cart-item{
+  background:#fafafa;
+  padding:14px;
+  border-radius:12px;
+  margin-bottom:12px;
+}
+
+.qty{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-top:10px;
+}
+
+.qty button{
+  width:28px;
+  height:28px;
+  border:none;
+  border-radius:8px;
+  background:var(--brown);
+  color:white;
+  cursor:pointer;
+}
+
+.remove{
+  background:var(--red)!important;
+}
+
+.footer{
+  padding:20px;
+  border-top:1px solid #ddd;
+}
+
+.summary div{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:10px;
+}
+
+.total{
+  font-size:22px;
+  font-weight:bold;
+  color:var(--brown);
+}
+
+.payment{
+  margin-top:15px;
+}
+
+.payment input{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  background:#f1f1f1;
+  margin-top:8px;
+}
+
+.actions{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:10px;
+  margin-top:15px;
+}
+
+.btn{
+  border:none;
+  padding:14px;
+  border-radius:12px;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.checkout{
+  background:var(--green);
+}
+
+.clear{
+  background:var(--red);
+}
+
+.print{
+  background:var(--brown);
+}
+
+.receipt{
+  margin-top:15px;
+  background:black;
+  color:#00ff88;
+  padding:12px;
+  border-radius:12px;
+  display:none;
+  white-space:pre-wrap;
+  max-height:220px;
+  overflow:auto;
+  font-family:monospace;
+}
+
+.previous-orders{
+  padding:20px;
+  border-top:1px solid #ddd;
+  max-height:300px;
+  overflow:auto;
+}
+
+.previous-orders h2{
+  margin-bottom:15px;
+  color:var(--brown);
+}
+
+.order-history{
+  background:#fafafa;
+  border-radius:12px;
+  padding:12px;
+  margin-bottom:12px;
+  border-left:5px solid var(--brown);
+}
+
+.order-history small{
+  color:#777;
+}
+
+.order-history strong{
+  color:var(--green);
+}
+
+@media(max-width:1000px){
+
+.app{
+  grid-template-columns:1fr;
+}
+
+.right{
+  height:60vh;
+}
+
+.dashboard-cards{
+  grid-template-columns:1fr;
+}
+
+}
+.addon-btn{
+  margin-top:6px;
+  width:100%;
+  padding:6px;
+  border:none;
+  border-radius:8px;
+  background:#6d3d26;
+  color:white;
+  font-size:11px;
+  cursor:pointer;
+}
+
+.addon-list{
+  font-size:11px;
+  color:#555;
+  margin-top:6px;
+}
+
+.previous-orders{
+  flex: 1;              
+  min-height: 0;        
+  overflow-y: auto;     
+}
+
+@media (max-width: 600px) {
+
+  .right{
+  transition: all 0.2s ease;
+}
+
+/* COLLAPSED STATE */
+.right.collapsed{
+  height: 12vh !important;   /* small strip at bottom */
+}
+
+/* hide everything except header */
+.right.collapsed .cart-items,
+.right.collapsed .footer,
+.right.collapsed .previous-orders{
+  display: none !important;
+}
+
+/* make header fill the tiny bar */
+.right.collapsed .cart-header{
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+  /* HEADER stays small */
+  .cart-header{
+    flex: 0 0 auto;
+    padding: 10px 15px;
+  }
+
+  .cart-header h2{
+    font-size: 16px;
+  }
+
+  /* 🔥 KEY FIX: reduce cart items */
+  .cart-items{
+    flex: 1;              /* takes remaining space FIRST but small */
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 10px 15px;
+  }
+
+  /* footer becomes compact */
+  .footer{
+    flex: 0 0 32%;        /* fixed smaller block */
+    overflow-y: auto;
+    min-height: 0;
+    padding: 10px 15px;
+  }
+
+  /* 🔥 previous orders ALWAYS visible */
+  .previous-orders{
+    flex: 0 0 38%;        /* ensures it has real space */
+    overflow-y: auto;
+    min-height: 0;
+    padding: 10px 15px;
+  }
+
+  /* visuals */
+  .total{
+    font-size: 18px;
+  }
+
+  .dashboard-cards{
+    grid-template-columns: 1fr;
+  }
+
+  .categories{
+    gap: 6px;
+  }
+
+  .cat{
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  .products{
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .logo-img{
+    max-width: 200px;
+  }
+
+  .receipt{
+    max-height: 160px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="left">
+
+<div class="top-dashboard">
+
+<div class="brand">
+
+<img
+src="https://juancafe.ph/wp-content/uploads/2025/02/Juan-cafe-drinks-9-e1739197611481-600x194.png"
+class="logo-img">
+
+</div>
+
+<div class="dashboard-cards">
+
+<div class="dash-card">
+<h3>Total Orders</h3>
+<p id="ordersToday">0</p>
+</div>
+
+<div class="dash-card">
+<h3>Revenue Today</h3>
+<p>₱<span id="revenue">0</span></p>
+</div>
+
+<div class="dash-card">
+<h3>Items Sold</h3>
+<p id="itemsSold">0</p>
+</div>
+
+<div class="dash-card">
+<h3>Total Profit</h3>
+<p>₱<span id="profitToday">0</span></p>
+</div>
+
+</div>
+
+</div>
+
+<input type="text"
+class="search"
+id="search"
+placeholder="Search products...">
+
+<div class="categories">
+
+<button class="cat active"
+onclick="setCategory('All',this)">
+All
+</button>
+
+<button class="cat"
+onclick="setCategory('Milk Tea',this)">
+Milk Tea
+</button>
+
+<button class="cat"
+onclick="setCategory('Fruit Tea',this)">
+Fruit Tea
+</button>
+
+<button class="cat"
+onclick="setCategory('Coffee',this)">
+Coffee
+</button>
+
+<button class="cat"
+onclick="setCategory('Frappe',this)">
+Frappe
+</button>
+
+
+<button class="cat"
+onclick="setCategory('Premiums / Limited Edition',this)">
+Premium / Limited Edition
+</button>
+
+<button class="cat"
+onclick="setCategory('Milky Fruit Blend',this)">
+Milky Fruit
+</button>
+
+<button class="cat"
+onclick="setCategory('Fruity Soda',this)">
+Fruity Soda
+</button>
+
+<button class="cat"
+onclick="setCategory('Bisco Series',this)">
+Bisco Series
+</button>
+
+<button class="cat"
+onclick="setCategory('Avocado Series',this)">
+Avocado
+</button>
+
+</div>
+
+<div class="products" id="products"></div>
+
+</div>
+
+<div class="right">
+
+<div class="cart-header" onclick="toggleCart()">
+<h2>🛒 Current Order ▼</h2>
+</div>
+
+<div class="cart-items" id="cart"></div>
+
+<div class="footer">
+
+<div class="summary">
+
+<div>
+<span>Subtotal</span>
+<span>₱<span id="subtotal">0</span></span>
+</div>
+
+
+<div class="total">
+<span>Total</span>
+<span>₱<span id="total">0</span></span>
+</div>
+
+
+
+</div>
+
+<div class="payment">
+
+<label>Customer Payment</label>
+
+<input type="number"
+id="payment"
+placeholder="Enter payment">
+
+</div>
+
+<div class="actions">
+
+<button class="btn clear"
+onclick="clearCart()">
+Clear
+</button>
+
+<button class="btn checkout"
+onclick="checkout()">
+Checkout
+</button>
+
+<button class="btn print"
+onclick="exportOrdersToExcel()">
+Export Excel
+</button>
+
+<button class="btn print"
+onclick="printDailyReport()">
+Print Sales
+</button>
+
+</div>
+
+<div class="receipt" id="receipt"></div>
+
+</div>
+
+<div class="previous-orders">
+
+<h2>📋 Previous Orders</h2>
+
+<div id="ordersList"></div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+const SUPABASE_URL =
+"https://dfltpqewzfirljqmzadt.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_6g2KNuGuHDBsJQIQfysSQA_ebKsiuoz";
+
+const { createClient } = supabase;
+
+const sbClient = createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+function formatDateTime(dateString){
+  const d = new Date(dateString);
+
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+
+  const hh = String(d.getHours()).padStart(2, '0');
+  const min = String(d.getMinutes()).padStart(2, '0');
+
+  return `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+}
+
+
+function toggleCart(){
+  document.querySelector(".right").classList.toggle("collapsed");
+}
+
+const addons = [
+{name:"Whipped Cream",price:16,profit:8.16},
+{name:"Pearl",price:16,profit:8.50},
+{name:"Coffee Jelly",price:16,profit:5.60},
+{name:"Crystal",price:16,profit:6.40},
+{name:"Cream Cheese",price:16,profit:4.30},
+{name:"Espresso Shot",price:26,profit:9.80},
+{name:"Crushed Oreo",price:26,profit:13.23}
+];
+
+
+function addAddon(productName, addonName, price, profit){
+
+  let item = [...cart].reverse().find(i => i.name === productName);
+
+  if(!item){
+    alert("Please add product first before add-ons.");
+    return;
+  }
+
+  if(!item.addons){
+    item.addons = [];
+  }
+
+  item.addons.push({
+    name: addonName,
+    price: price,
+    profit: profit || 0
+  });
+  renderCart();
+}
+
+
+const products = [
+
+/* =========================
+MILK TEA
+========================= */
+
+{
+name:"Black Forest",
+category:"Milk Tea",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Black-Forest-Milk-Tea-1-768x768.png",
+sizes:{ "16oz":{price:40, profit:9.72}, "22oz":{price:50, profit:12.80} }
+},
+
+{
+name:"Buko Pandan",
+category:"Milk Tea",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Buko-Pandan-Milk-Tea-1-768x768.png",
+sizes:{ "16oz":{price:40, profit:10.33}, "22oz":{price:50, profit:13.73} }
+},
+
+{
+name:"Choco Mousse",
+category:"Milk Tea",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Choco-Mousse-Milk-Tea-1-768x768.png",
+sizes:{ "16oz":{price:40, profit:9.83}, "22oz":{price:50, profit:12.97} }
+},
+
+{
+name:"Cookies & Cream",
+category:"Milk Tea",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Cookies-Cream-Milk-Tea-768x768.png",
+sizes:{ "16oz":{price:40, profit:9.58}, "22oz":{price:50, profit:12.60} }
+},
+
+{
+name:"Dark Chocolate",
+category:"Milk Tea",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Dark-Chocolate-Milktea-768x768.png",
+sizes:{ "16oz":{price:40, profit:10.58}, "22oz":{price:50, profit:14.10} }
+},
+
+{
+name:"Mango",
+category:"Milk Tea",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Mango-Milk-Tea-1-768x768.png",
+sizes:{ "16oz":{price:40, profit:9.20}, "22oz":{price:50, profit:12.02} }
+},
+
+{
+name:"Matcha",
+category:"Milk Tea",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Matcha-Milk-Tea-1-768x768.png",
+sizes:{ "16oz":{price:40, profit:9.55}, "22oz":{price:50, profit:12.55} }
+},
+
+{
+name:"Okinawa",
+category:"Milk Tea",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Winter-Melon-Milk-Tea-1-768x768.png",
+sizes:{ "16oz":{price:40, profit:12.07}, "22oz":{price:50, profit:16.33} }
+},
+
+{
+name:"Red Velvet",
+category:"Milk Tea",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Red-Velvet-Milk-Tea-1-768x768.png",
+sizes:{ "16oz":{price:40, profit:11.30}, "22oz":{price:50, profit:15.18} }
+},
+
+{
+name:"Rocky Road",
+category:"Milk Tea",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Rocky-Road-Milk-Tea-1-768x768.png",
+sizes:{ "16oz":{price:40, profit:9.74}, "22oz":{price:50, profit:12.84} }
+},
+
+{
+name:"Salted Caramel",
+category:"Milk Tea",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Salted-Caramel-Milk-Tea-1-768x768.png",
+sizes:{ "16oz":{price:40, profit:12.40}, "22oz":{price:50, profit:16.83} }
+},
+
+{
+name:"Strawberry",
+category:"Milk Tea",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Strawberry-Milk-TeaFRUITY-SODA-768x768.png",
+sizes:{ "16oz":{price:40, profit:10.03}, "22oz":{price:50, profit:13.27} }
+},
+
+{
+name:"Taro",
+category:"Milk Tea",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Taro-Milk-Tea-1-768x768.png",
+sizes:{ "16oz":{price:40, profit:9.16}, "22oz":{price:50, profit:11.97} }
+},
+
+{
+name:"Wintermelon",
+category:"Milk Tea",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Winter-Melon-Milk-Tea-1-768x768.png",
+sizes:{ "16oz":{price:40, profit:12.07}, "22oz":{price:50, profit:16.33} }
+},
+
+
+/* =========================
+FRUIT TEA
+========================= */
+
+{
+name:"Blueberry",
+category:"Fruit Tea",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Blueberry-Fruit-Tea-2-768x768.png",
+sizes:{
+  "16oz":{price:40, profit:13.10},
+  "22oz":{price:50, profit:16.24}
+}
+},
+
+{
+name:"Green Apple",
+category:"Fruit Tea",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Green-Apple-Fruit-Tea-1-768x768.png",
+sizes:{
+  "16oz":{price:40, profit:13.10},
+  "22oz":{price:50, profit:16.24}
+}
+},
+
+{
+name:"Lychee",
+category:"Fruit Tea",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Lychee-Fruit-Tea-1-768x768.png",
+sizes:{
+  "16oz":{price:40, profit:13.10},
+  "22oz":{price:50, profit:16.24}
+}
+},
+
+{
+name:"Passion Fruit",
+category:"Fruit Tea",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Passion-Fruit-Tea-768x768.png",
+sizes:{
+  "16oz":{price:40, profit:13.10},
+  "22oz":{price:50, profit:16.24}
+}
+},
+
+{
+name:"Strawberry",
+category:"Fruit Tea",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Strawberry-Fruit-Tea-1-768x768.png",
+sizes:{
+  "16oz":{price:40, profit:13.10},
+  "22oz":{price:50, profit:16.24}
+}
+},
+
+
+/* =========================
+COFFEE
+========================= */
+
+{
+name:"Latte",
+category:"Coffee",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Iced-Coffee-Latte-768x768.png",
+sizes:{
+  "Hot 8oz":{price:50, profit:19.81},
+  "Iced 16oz":{price:50, profit:21.58},
+  "Iced 22oz":{price:60, profit:27.39}
+}
+},
+
+{
+name:"Caramel Macchiato",
+category:"Coffee",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Iced-Coffee-Caramel-Macchiato-768x768.png",
+sizes:{
+  "Hot 8oz":{price:50, profit:17.26},
+  "Iced 16oz":{price:50, profit:18.18},
+  "Iced 22oz":{price:60, profit:22.29}
+}
+},
+
+{
+name:"Hazelnut",
+category:"Coffee",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Iced-Coffee-Hazelnut-768x768.png",
+sizes:{
+  "Hot 8oz":{price:50, profit:17.26},
+  "Iced 16oz":{price:50, profit:18.18},
+  "Iced 22oz":{price:60, profit:22.29}
+}
+},
+
+{
+name:"Salted Caramel Coffee",
+category:"Coffee",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Iced-Coffee-Salted-Caramel-768x768.png",
+sizes:{
+  "Hot 8oz":{price:50, profit:17.26},
+  "Iced 16oz":{price:50, profit:18.18},
+  "Iced 22oz":{price:60, profit:22.29}
+}
+},
+
+{
+name:"Vanilla Coffee",
+category:"Coffee",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Iced-Coffee-Vanilla-768x768.png",
+sizes:{
+  "Hot 8oz":{price:50, profit:17.26},
+  "Iced 16oz":{price:50, profit:18.18},
+  "Iced 22oz":{price:60, profit:22.29}
+}
+},
+
+{
+name:"Mocha",
+category:"Coffee",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Iced-Coffee-Mocha-1-768x768.png",
+sizes:{
+  "Hot 8oz":{price:50, profit:17.26},
+  "Iced 16oz":{price:50, profit:18.18},
+  "Iced 22oz":{price:60, profit:22.29}
+}
+},
+
+{
+name:"Strawberry Coffee",
+category:"Coffee",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Iced-Coffee-Strawberry-1-768x768.png",
+sizes:{
+  "Iced 16oz":{price:50, profit:14.09},
+  "Iced 22oz":{price:60, profit:24.40}
+}
+},
+
+{
+name:"Matcha Latte",
+category:"Coffee",
+image:"https://juancafe.ph/wp-content/uploads/2025/02/Juan-cafe-drinks-5-768x768.png",
+sizes:{
+  "Iced 16oz":{price:50, profit:19.75},
+  "Iced 22oz":{price:60, profit:23.05}
+}
+},
+
+{
+name:"Matcha Coffee",
+category:"Coffee",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Iced-Coffee-Matcha-1-768x768.png",
+sizes:{
+  "Iced 16oz":{price:60, profit:22.71},
+  "Iced 22oz":{price:70, profit:26.54}
+}
+},
+{
+name:"Hot Matcha",
+category:"Coffee",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Iced-Coffee-Matcha-1-768x768.png",
+sizes:{
+  "Hot 8oz":{price:50, profit:18.22},
+  
+}
+},
+
+/* =========================
+AMERICANO
+========================= */
+
+{
+name:"Americano Original",
+category:"Coffee",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/2-1.png",
+sizes:{
+  "Hot 8oz":{price:50, profit:23.44},
+  "Iced 16oz":{price:50, profit:25.10},
+  "Iced 22oz":{price:60, profit:31.17}
+}
+},
+
+{
+name:"Americano Vanilla",
+category:"Coffee",
+image:"https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?q=80&w=1200&auto=format&fit=crop",
+sizes:{
+  "Hot 8oz":{price:50, profit:20.89},
+  "Iced 16oz":{price:50, profit:20.55},
+  "Iced 22oz":{price:60, profit:26.07}
+}
+},
+
+{
+name:"Americano Hazelnut",
+category:"Coffee",
+image:"https://images.unsplash.com/photo-1511920170033-f8396924c348?q=80&w=1200&auto=format&fit=crop",
+sizes:{
+  "Hot 8oz":{price:50, profit:20.89},
+  "Iced 16oz":{price:50, profit:20.55},
+  "Iced 22oz":{price:60, profit:26.07}
+}
+},
+
+{
+name:"Americano Caramel",
+category:"Coffee",
+image:"https://images.unsplash.com/photo-1512568400610-62da28bc8a13?q=80&w=1200&auto=format&fit=crop",
+sizes:{
+  "Hot 8oz":{price:50, profit:20.89},
+  "Iced 16oz":{price:50, profit:20.55},
+  "Iced 22oz":{price:60, profit:26.07}
+}
+},
+
+/* =========================
+HOT CHOCO
+========================= */
+
+{
+name:"Hot Choco",
+category:"Coffee",
+image:"https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?q=80&w=1200&auto=format&fit=crop",
+sizes:{
+  "Hot 8oz":{price:50, profit:20.13}
+}
+},
+
+/* =========================
+FRAPPE
+========================= */
+
+{
+name:"Buko Pandan Frappe",
+category:"Frappe",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Buko-Pandan-768x768.png",
+sizes:{
+"16oz":{price:60, profit:25.72},
+"22oz":{price:70, profit:29.29}
+}
+},
+
+{
+name:"Choco Mousse Frappe",
+category:"Frappe",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Choco-Mousse-Frappe-1-768x768.png",
+sizes:{
+"16oz":{price:60, profit:25.21},
+"22oz":{price:70, profit:28.53}
+}
+},
+
+{
+name:"Cookies & Cream Frappe",
+category:"Frappe",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Cookies-Cream-Frappe-768x768.png",
+sizes:{
+"16oz":{price:60, profit:24.97},
+"22oz":{price:70, profit:28.16}
+}
+},
+
+{
+name:"Double Dutch",
+category:"Frappe",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Double-Dutch-Frappe-1-768x768.png",
+sizes:{
+"16oz":{price:60, profit:23.29},
+"22oz":{price:70, profit:25.64}
+}
+},
+
+{
+name:"Mango Frappe",
+category:"Frappe",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Mango-Frappe-1-768x768.png",
+sizes:{
+"16oz":{price:60, profit:24.58},
+"22oz":{price:70, profit:27.58}
+}
+},
+
+{
+name:"Matcha Frappe",
+category:"Frappe",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Matcha-Frappe-1-768x768.png",
+sizes:{
+"16oz":{price:60, profit:24.93},
+"22oz":{price:70, profit:28.11}
+}
+},
+
+{
+name:"Passion Fruit Frappe",
+category:"Frappe",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Passion-Fruit-Frappe-1-768x768.png",
+sizes:{
+"16oz":{price:60, profit:25.45},
+"22oz":{price:70, profit:27.32}
+}
+},
+
+{
+name:"Strawberry Frappe",
+category:"Frappe",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Strawberry-Frappe-1-768x768.png",
+sizes:{
+"16oz":{price:60, profit:25.93},
+"22oz":{price:70, profit:29.60}
+}
+},
+
+{
+name:"Caramel Frappe",
+category:"Frappe",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Caramel-Frappe-1-768x768.png",
+sizes:{
+"16oz":{price:60, profit:23.43},
+"22oz":{price:70, profit:25.99}
+}
+},
+
+{
+name:"Java Chip",
+category:"Frappe",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Java-Chip-Frappe-1-768x768.png",
+sizes:{
+"16oz":{price:60, profit:22.39},
+"22oz":{price:70, profit:23.36}
+}
+},
+
+{
+name:"Vanilla Frappe",
+category:"Frappe",
+image:"https://juancafe.ph/wp-content/uploads/2023/09/Caramel-Frappe-1-768x768.png",
+sizes:{
+"16oz":{price:60, profit:23.43},
+"22oz":{price:70, profit:25.99}
+}
+},
+
+
+/* =========================
+PREMIUMS / LIMITED EDITION
+========================= */
+
+{
+name:"Cafe Mocha",
+category:"Premiums / Limited Edition",
+image:"https://juancafe.ph/wp-content/uploads/2025/02/Juan-cafe-drinks-8.png",
+sizes:{
+"16oz":{price:90, profit:49.63},
+"22oz":{price:100, profit:51.00}
+}
+},
+
+{
+name:"Brown Sugar Okinawa",
+category:"Premiums / Limited Edition",
+image:"https://images.unsplash.com/photo-1517701604599-bb29b565090c?q=80&w=1200&auto=format&fit=crop",
+sizes:{
+"16oz":{price:60, profit:30.27},
+"22oz":{price:70, profit:32.83}
+}
+},
+
+{
+name:"Brown Sugar Wintermelon",
+category:"Premiums / Limited Edition",
+image:"https://images.unsplash.com/photo-1509042239860-f550ce710b93?q=80&w=1200&auto=format&fit=crop",
+sizes:{
+"16oz":{price:60, profit:30.27},
+"22oz":{price:70, profit:32.83}
+}
+},
+
+{
+name:"Strawberry Oreo",
+category:"Premiums / Limited Edition",
+image:"https://plus.unsplash.com/premium_photo-1673438009554-a9e007169c81?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fHNlZWFyY2h8MXx8c3RyYXdiZXJyeSUyMG9yZW98ZW58MHx8MHx8fDA%3D",
+sizes:{
+"16oz":{price:80, profit:39.99},
+"22oz":{price:90, profit:38.33}
+}
+},
+
+{
+name:"Spanish Latte",
+category:"Premiums / Limited Edition",
+image:"https://images.unsplash.com/photo-1511920170033-f8396924c348?q=80&w=1200&auto=format&fit=crop",
+sizes:{
+"16oz":{price:60, profit:27.94},
+"22oz":{price:70, profit:30.56}
+}
+},
+
+{
+name:"Choco Overload",
+category:"Premiums / Limited Edition",
+image:"https://scontent.fceb1-3.fna.fbcdn.net/v/t39.30808-6/631689904_122107457583233879_1397621588880032628_n.jpg?stp=dst-jpg_p526x296_tt6&_nc_cat=104&ccb=1-7&_nc_sid=7b2446&_nc_ohc=WDlyTFRZK6IQ7kNvwGTMGBv&_nc_oc=Adr-nOROdS_meONlRCwR2Nnfxi2Ph3gX7VN7MuMqow-r2tvxCyOXWiwyQ_8I8-EEWb8&_nc_zt=23&_nc_ht=scontent.fceb1-3.fna&_nc_gid=KKAWDIV7ikVdgLhhMyS_gg&_nc_ss=7b2a8&oh=00_Af4ZgDF16IlkUjbFqqA76umGVv8CSSVPcara57QKjM5y_w&oe=6A034C5D",
+sizes:{
+"16oz":{price:60, profit:19.62},
+"22oz":{price:70, profit:19.37}
+}
+},
+
+{
+name:"Mango Graham Frappe",
+category:"Premiums / Limited Edition",
+image:"https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?q=80&w=1200&auto=format&fit=crop",
+sizes:{
+"16oz":{price:70, profit:27.81},
+"22oz":{price:80, profit:27.43}
+}
+},
+
+/* =========================
+MILKY FRUIT BLEND
+========================= */
+
+{
+name:"Milky Strawberry",
+category:"Milky Fruit Blend",
+image:"https://plus.unsplash.com/premium_photo-1669686982303-7da68cdd4595?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3w",
+sizes:{
+"16oz":{price:60, profit:25.89},
+"22oz":{price:70, profit:31.57}
+}
+},
+
+{
+name:"Milky Blueberry",
+category:"Milky Fruit Blend",
+image:"https://images.unsplash.com/photo-1502741338009-cac2772e18bc?q=80&w=1200&auto=format&fit=crop",
+sizes:{
+"16oz":{price:60, profit:25.89},
+"22oz":{price:70, profit:31.57}
+}
+},
+
+{
+name:"Milky Mango",
+category:"Milky Fruit Blend",
+image:"https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?q=80&w=1200&auto=format&fit=crop",
+sizes:{
+"16oz":{price:60, profit:25.89},
+"22oz":{price:70, profit:31.57}
+}
+},
+
+/* =========================
+FRUITY SODA
+========================= */
+
+{
+name:"Blueberry Fruity Soda",
+category:"Fruity Soda",
+image:"https://images.unsplash.com/photo-1498557850523-fd3d118b962e?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0",
+sizes:{
+"16oz":{price:50, profit:19.76},
+"22oz":{price:60, profit:25.12}
+}
+},
+
+{
+name:"Green Apple Fruity Soda",
+category:"Fruity Soda",
+image:"https://images.unsplash.com/photo-1678942946279-c83e37f32304?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0",
+sizes:{
+"16oz":{price:50, profit:19.76},
+"22oz":{price:60, profit:25.12}
+}
+},
+
+{
+name:"Lychee Fruity Soda",
+category:"Fruity Soda",
+image:"https://plus.unsplash.com/premium_photo-1722961407854-fcc0004b4929?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0",
+sizes:{
+"16oz":{price:50, profit:19.76},
+"22oz":{price:60, profit:25.12}
+}
+},
+
+{
+name:"Passion Fruit Fruity Soda",
+category:"Fruity Soda",
+image:"https://images.unsplash.com/photo-1616077498072-ccba9b178fa5?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0",
+sizes:{
+"16oz":{price:50, profit:0},
+"22oz":{price:60, profit:0}
+}
+},
+
+{
+name:"Strawberry Fruity Soda",
+category:"Fruity Soda",
+image:"https://plus.unsplash.com/premium_photo-1724256149016-05c013fe058e?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0",
+sizes:{
+"16oz":{price:50, profit:19.76},
+"22oz":{price:60, profit:25.12}
+}
+},
+
+/* =========================
+BISCO SERIES
+========================= */
+
+{
+name:"Bisco Milk Tea",
+category:"Bisco Series",
+image:"https://images.unsplash.com/photo-1621221814631-e8bfdabd5ca4?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0",
+sizes:{
+"16oz":{price:50, profit:20.58},
+"22oz":{price:60, profit:24.10}
+}
+},
+
+{
+name:"Bisco Iced Coffee",
+category:"Bisco Series",
+image:"https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?q=80&w=1200&auto=format&fit=crop",
+sizes:{
+"16oz":{price:80, profit:27.40},
+"22oz":{price:90, profit:20.81}
+}
+},
+
+{
+name:"Bisco Frappe",
+category:"Bisco Series",
+image:"https://images.unsplash.com/photo-1579954115545-a95591f28bfc?q=80&w=1200&auto=format&fit=crop",
+sizes:{
+"16oz":{price:90, profit:30.55},
+"22oz":{price:100, profit:22.46}
+}
+},
+
+/* =========================
+AVOCADO SERIES
+========================= */
+
+{
+name:"Avocado Milk Tea",
+category:"Avocado Series",
+image:"https://images.unsplash.com/photo-1625944230945-1b7dd3b949ab?q=80&w=1200&auto=format&fit=crop",
+sizes:{
+"16oz":{price:40, profit:0},
+"22oz":{price:50, profit:0}
+}
+},
+
+{
+name:"Avocado Frappe",
+category:"Avocado Series",
+image:"https://plus.unsplash.com/premium_photo-1724250043016-81ae56238026?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0",
+sizes:{
+"16oz":{price:60, profit:0},
+"22oz":{price:70, profit:0}
+}
+},
+
+{
+name:"Avocado Cheese Frappe",
+category:"Avocado Series",
+image:"https://images.unsplash.com/photo-1722169474560-fa64674f17c4?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0",
+sizes:{
+"16oz":{price:70, profit:0},
+"22oz":{price:80, profit:0}
+}
+},
+
+{
+name:"Avocado Choco Frappe",
+category:"Avocado Series",
+image:"https://images.unsplash.com/photo-1577805947697-89e18249d767?q=80&w=1200&auto=format&fit=crop",
+sizes:{
+"16oz":{price:70, profit:0},
+"22oz":{price:80, profit:0}
+}
+}
+
+
+
+];
+let cart = [];
+let dailySales = [];
+
+let currentCategory = "All";
+
+let ordersToday = dailySales.length;
+
+let revenue = dailySales.reduce(
+(sum,s)=>sum+s.total,
+0
+);
+
+let itemsSold = dailySales.reduce(
+(sum,s)=>
+sum + s.items.reduce((a,b)=>a+b.qty,0),
+0
+);
+
+let totalProfit = dailySales.reduce(
+(sum,s)=>sum+s.profit,
+0
+);
+
+/* =========================
+SAVE STORAGE
+========================= */
+
+
+async function saveOrderToSupabase(order){
+
+  const { data, error } = await sbClient
+  .from("orders")
+  .insert([order]);
+
+  if(error){
+
+    console.error(
+      "Supabase Error:",
+      error
+    );
+
+    alert(
+      "Failed to save order to database."
+    );
+
+  } else {
+
+    console.log(
+      "Order saved!",
+      data
+    );
+
+  }
+
+}
+async function loadOrdersFromSupabase() {
+
+  const { data, error } = await sbClient
+    .from("orders")
+    .select("*")
+    .order("id", { ascending: false });
+
+  if (error) {
+    console.error("Load error:", error);
+    return;
+  }
+
+  dailySales = data || [];
+
+ordersToday = dailySales.length;
+
+revenue = dailySales.reduce(
+  (sum, s) => sum + Number(s.total || 0),
+  0
+);
+
+  itemsSold = dailySales.reduce(
+    (sum, s) =>
+      sum + (s.items?.reduce((a, b) => a + (b.qty || 0), 0) || 0),
+    0
+  );
+
+  totalProfit = dailySales.reduce(
+    (sum, s) => sum + Number(s.profit || 0),
+    0
+  );
+
+  document.getElementById("ordersToday").innerText = ordersToday;
+  document.getElementById("revenue").innerText = revenue.toFixed(2);
+  document.getElementById("itemsSold").innerText = itemsSold;
+
+  const profitElement = document.getElementById("profitToday");
+  if (profitElement) {
+    profitElement.innerText = totalProfit.toFixed(2);
+  }
+
+  const ordersList = document.getElementById("ordersList");
+  ordersList.innerHTML = "";
+
+  dailySales.forEach(sale => {
+  addPreviousOrder(sale);
+});
+
+}
+
+/* =========================
+ADD ADDON
+FIXED
+========================= */
+
+function addAddon(productName, addonName, price, profit){
+
+  let item = [...cart]
+  .reverse()
+  .find(i =>
+    i.name === productName
+  );
+
+  if(!item){
+
+    alert(
+    "Please add product first before add-ons."
+    );
+
+    return;
+
+  }
+
+  if(!item.addons){
+
+    item.addons = [];
+
+  }
+
+  item.addons.push({
+    name:addonName,
+    price:price,
+    profit:profit
+  });
+
+  renderCart();
+
+}
+
+/* =========================
+RENDER PRODUCTS
+========================= */
+
+function renderProducts(){
+
+const container =
+document.getElementById("products");
+
+const search =
+document.getElementById("search")
+.value.toLowerCase();
+
+container.innerHTML = "";
+
+products
+.filter(p =>
+currentCategory === "All"
+|| p.category === currentCategory
+)
+
+.filter(p =>
+p.name.toLowerCase().includes(search)
+)
+
+.forEach(p=>{
+
+let buttons = "";
+
+for(let size in p.sizes){
+
+const price = p.sizes[size].price;
+const profit = p.sizes[size].profit;
+
+buttons += `
+<button onclick="addToCart(\`${p.name}\`, \`${size}\`, ${price}, ${profit})">
+${size}<br>
+₱${price}
+</button>
+`;
+
+}
+
+container.innerHTML += `
+<div class="card">
+
+<img src="${p.image}">
+
+<div class="card-body">
+
+<h3>${p.name}</h3>
+
+<div class="size-buttons">
+
+${buttons}
+
+${addons.map(a=>`
+
+<button class="addon-btn"
+onclick="addAddon(
+'${p.name}',
+'${a.name}',
+${a.price},
+${a.profit}
+)">
++ ${a.name} ₱${a.price}
+</button>
+
+`).join("")}
+
+</div>
+
+</div>
+
+</div>
+`;
+
+});
+
+}
+
+/* =========================
+CATEGORY
+========================= */
+
+function setCategory(category,btn){
+
+currentCategory = category;
+
+document.querySelectorAll(".cat")
+.forEach(c=>
+c.classList.remove("active")
+);
+
+btn.classList.add("active");
+
+renderProducts();
+
+}
+
+/* =========================
+ADD TO CART
+FIXED
+NO MERGING
+========================= */
+
+function addToCart(name,size,price,profit){
+
+cart.push({
+
+name,
+size,
+price,
+profit, 
+qty:1,
+addons:[]
+
+});
+
+
+renderCart();
+
+}
+
+/* =========================
+RENDER CART
+========================= */
+
+function renderCart(){
+
+const cartDiv =
+document.getElementById("cart");
+
+cartDiv.innerHTML = "";
+
+let subtotal = 0;
+
+cart.forEach((item,index)=>{
+
+let addonTotal = 0;
+
+if(item.addons){
+
+item.addons.forEach(a=>{
+
+addonTotal += a.price;
+
+});
+
+}
+
+const itemTotal =
+(item.price * item.qty)
++
+(addonTotal * item.qty);
+
+subtotal += itemTotal;
+
+cartDiv.innerHTML += `
+
+<div class="cart-item">
+
+<h4>${item.name}</h4>
+
+<div>
+${item.size} • ₱${item.price}
+</div>
+
+${item.addons && item.addons.length ? `
+
+<div style="
+font-size:11px;
+color:#555;
+margin-top:5px;
+">
+
+Add-ons:<br>
+
+${item.addons.map(a=>
+`• ${a.name} ₱${a.price}`
+).join("<br>")}
+
+</div>
+
+` : ""}
+
+<div style="
+margin-top:5px;
+font-weight:bold;
+">
+
+Item Total:
+₱${itemTotal.toFixed(2)}
+
+</div>
+
+<div class="qty">
+
+<button
+onclick="changeQty(${index},-1)">
+-
+</button>
+
+<span>${item.qty}</span>
+
+<button
+onclick="changeQty(${index},1)">
++
+</button>
+
+<button
+class="remove"
+onclick="removeItem(${index})">
+x
+</button>
+
+</div>
+
+</div>
+`;
+
+});
+
+document.getElementById("subtotal")
+.innerText = subtotal.toFixed(2);
+
+document.getElementById("total")
+.innerText = subtotal.toFixed(2);
+
+calculateChange();
+
+}
+
+/* =========================
+CHANGE
+========================= */
+
+function calculateChange(){
+
+const total =
+Number(
+document.getElementById("total")
+.innerText
+);
+
+const payment =
+Number(
+document.getElementById("payment")
+.value || 0
+);
+
+const change =
+payment - total;
+
+const changeElement =
+document.getElementById("change");
+
+if(changeElement){
+
+changeElement.innerText =
+change > 0
+? change.toFixed(2)
+: "0.00";
+
+}
+
+}
+
+document.getElementById("payment")
+.addEventListener(
+"input",
+calculateChange
+);
+
+/* =========================
+CHANGE QTY
+========================= */
+
+function changeQty(index,amount){
+
+cart[index].qty += amount;
+
+if(cart[index].qty <= 0){
+
+cart.splice(index,1);
+
+}
+
+
+renderCart();
+
+}
+
+/* =========================
+REMOVE ITEM
+========================= */
+
+function removeItem(index){
+
+cart.splice(index,1);
+
+
+renderCart();
+
+}
+
+/* =========================
+CLEAR CART
+========================= */
+
+function clearCart(){
+
+cart = [];
+
+renderCart();
+
+const receipt =
+document.getElementById("receipt");
+
+receipt.style.display = "none";
+
+receipt.innerText = "";
+
+document.getElementById("payment")
+.value = "";
+
+}
+
+/* =========================
+CHECKOUT
+FIXED PROFIT
+========================= */
+
+function checkout(){
+
+if(cart.length === 0){
+
+alert("Cart is empty!");
+
+return;
+
+}
+
+const total =
+Number(
+document.getElementById("total")
+.innerText
+);
+
+const payment =
+Number(
+document.getElementById("payment")
+.value || 0
+);
+
+if(payment < total){
+
+alert("Insufficient payment!");
+
+return;
+
+}
+
+const change =
+payment - total;
+
+/* =========================
+PROFIT CALCULATION (FIXED)
+========================= */
+
+let saleProfit = 0;
+
+cart.forEach(item => {
+
+  const baseProfitPerUnit = Number(item.profit) || 0;
+
+  const addonProfitPerUnit = (item.addons || []).reduce((sum, a) => {
+  return sum + (Number(a.profit) || 0);
+}, 0);
+
+  const qty = Number(item.qty) || 1;
+
+  const lineProfit = (baseProfitPerUnit * qty) + (addonProfitPerUnit * qty);
+
+  saleProfit += lineProfit;
+});
+
+/* =========================
+SAVE SALE
+========================= */
+
+
+saveOrderToSupabase({
+items: JSON.parse(
+JSON.stringify(cart)
+),
+
+total: total,
+payment: payment,
+change: change,
+profit: saleProfit
+
+});
+
+
+
+ordersToday++;
+
+revenue += total;
+
+totalProfit += saleProfit;
+
+cart.forEach(item=>{
+
+itemsSold += item.qty;
+
+});
+
+
+/* =========================
+UPDATE DASHBOARD
+========================= */
+
+document.getElementById("ordersToday")
+.innerText = ordersToday;
+
+document.getElementById("revenue")
+.innerText =
+revenue.toFixed(2);
+
+document.getElementById("itemsSold")
+.innerText = itemsSold;
+
+const profitElement =
+document.getElementById("profitToday");
+
+if(profitElement){
+
+profitElement.innerText =
+totalProfit.toFixed(2);
+
+}
+
+/* =========================
+RECEIPT
+========================= */
+
+let receiptText = `
+================================
+         JUAN CAFÉ
+================================
+${new Date().toLocaleString()}
+
+`;
+
+cart.forEach(item=>{
+
+let addonText = "";
+
+const addonTotal =
+item.addons?.reduce(
+(sum,a)=>sum+a.price,
+0
+) || 0;
+
+if(
+item.addons &&
+item.addons.length
+){
+
+addonText =
+item.addons.map(a=>
+
+`   + ${a.name} ₱${a.price}`
+
+).join("\n");
+
+}
+
+receiptText += `
+${item.name}
+${item.size} x${item.qty}
+${addonText ? addonText + "\n" : ""}
+
+₱${(
+(item.price * item.qty)
++
+(addonTotal * item.qty)
+).toFixed(2)}
+
+`;
+
+});
+
+receiptText += `
+--------------------------------
+TOTAL: ₱${total.toFixed(2)}
+PAYMENT: ₱${payment.toFixed(2)}
+CHANGE: ₱${change.toFixed(2)}
+PROFIT: ₱${saleProfit.toFixed(2)}
+
+THANK YOU!
+================================
+`;
+
+const receipt =
+document.getElementById("receipt");
+
+receipt.style.display = "block";
+
+receipt.innerText = receiptText;
+
+addPreviousOrder({
+  date: new Date().toISOString(),
+  items: JSON.parse(JSON.stringify(cart)),
+  total: total,
+  profit: saleProfit
+});
+
+/* =========================
+CLEAR AFTER CHECKOUT
+========================= */
+
+cart = [];
+
+
+renderCart();
+
+document.getElementById("payment")
+.value = "";
+
+}
+
+/* =========================
+PREVIOUS ORDERS
+========================= */
+
+function addPreviousOrder(sale){
+
+  const ordersList = document.getElementById("ordersList");
+
+  const div = document.createElement("div");
+  div.className = "order-history";
+
+  div.innerHTML = `
+    <small>
+	${new Date(sale.created_at).toLocaleString()}
+    </small>
+
+    <pre style="
+      white-space:pre-wrap;
+      font-family:monospace;
+      margin-top:10px;
+    ">
+${JSON.stringify(sale.items || [], null, 2)}
+    </pre>
+
+    <strong>
+      Total: ₱${Number(sale.total || 0).toFixed(2)}
+    </strong>
+
+    <br>
+
+    <strong style="color:#22c55e;">
+      Profit: ₱${Number(sale.profit || 0).toFixed(2)}
+    </strong>
+  `;
+
+  ordersList.prepend(div);
+}
+
+/* =========================
+EXPORT EXCEL
+========================= */
+
+function exportOrdersToExcel(){
+
+if(dailySales.length === 0){
+
+alert("No orders to export!");
+
+return;
+
+}
+
+let data = [];
+
+dailySales.forEach((sale,index)=>{
+
+(sale.items || []).forEach(item => {
+let addonText = "";
+
+if(
+item.addons &&
+item.addons.length
+){
+
+addonText =
+item.addons
+.map(a=>
+a.name+" ₱"+a.price
+)
+.join(", ");
+
+}
+
+data.push({
+
+OrderNo:index+1,
+Date: formatDateTime(sale.created_at),
+Item:item.name,
+Size:item.size,
+Qty:item.qty,
+Addons:addonText,
+Total:sale.total,
+Payment:sale.payment,
+Change:sale.change,
+Profit:sale.profit
+
+});
+
+});
+
+});
+
+let ws =
+XLSX.utils.json_to_sheet(data);
+
+let wb =
+XLSX.utils.book_new();
+
+XLSX.utils.book_append_sheet(
+wb,
+ws,
+"Orders"
+);
+
+XLSX.writeFile(
+wb,
+"JuanCafe_Orders.xlsx"
+);
+
+}
+
+/* =========================
+PRINT
+========================= */
+function printDailyReport(){
+
+  if(dailySales.length === 0){
+    alert("No sales to print!");
+    return;
+  }
+
+  let win = window.open("", "_blank");
+
+  let totalSales = 0;
+  let totalProfit = 0;
+  let totalItems = 0;
+
+  let rows = "";
+
+  dailySales.forEach((sale, index) => {
+
+    totalSales += sale.total;
+    totalProfit += sale.profit;
+
+(sale.items || []).forEach(item => {
+      totalItems += item.qty;
+
+      let addonText = "";
+
+      if(item.addons && item.addons.length){
+        addonText = item.addons
+          .map(a => `${a.name} (₱${a.price})`)
+          .join(", ");
+      }
+
+      rows += `
+        <tr>
+          <td>${index + 1}</td>
+	  <td>${new Date(sale.created_at).toLocaleString()}</td>          <td>${item.name}</td>
+          <td>${item.size}</td>
+          <td>${item.qty}</td>
+          <td>${addonText}</td>
+          <td>₱${item.price.toFixed(2)}</td>
+          <td>₱${sale.total.toFixed(2)}</td>
+          <td>₱${sale.profit.toFixed(2)}</td>
+        </tr>
+      `;
+    });
+  });
+
+  win.document.write(`
+    <html>
+    <head>
+      <title>Juan Café Daily Sales Report</title>
+      <style>
+        body{
+          font-family: Arial;
+          padding: 20px;
+        }
+
+        .header{
+          text-align:center;
+          margin-bottom:20px;
+        }
+
+        .header img{
+          width:180px;
+          margin-bottom:10px;
+        }
+
+        h2{
+          margin:0;
+          color:#6d3d26;
+        }
+
+        table{
+          width:100%;
+          border-collapse:collapse;
+          margin-top:20px;
+        }
+
+        th, td{
+          border:1px solid #ddd;
+          padding:8px;
+          font-size:12px;
+          text-align:center;
+        }
+
+        th{
+          background:#8b4f32;
+          color:white;
+        }
+
+        .summary{
+          margin-top:20px;
+          font-size:14px;
+        }
+
+        .profit{
+          color:green;
+          font-weight:bold;
+        }
+      </style>
+    </head>
+
+    <body>
+
+      <div class="header">
+        <img src="https://juancafe.ph/wp-content/uploads/2025/02/Juan-cafe-drinks-9-e1739197611481-600x194.png">
+        <h2>Daily Sales Report</h2>
+      </div>
+
+      <table>
+        <tr>
+          <th>#</th>
+          <th>Date</th>
+          <th>Item</th>
+          <th>Size</th>
+          <th>Qty</th>
+          <th>Add-ons</th>
+          <th>Price</th>
+          <th>Total</th>
+          <th>Profit</th>
+        </tr>
+        ${rows}
+      </table>
+
+      <div class="summary">
+        <p><b>Total Sales:</b> ₱${totalSales.toFixed(2)}</p>
+        <p class="profit"><b>Total Profit:</b> ₱${totalProfit.toFixed(2)}</p>
+        <p><b>Total Items Sold:</b> ${totalItems}</p>
+      </div>
+
+    </body>
+    </html>
+  `);
+
+  win.document.close();
+  win.print();
+}
+
+
+/* =========================
+LOAD DASHBOARD
+========================= */
+
+document.getElementById("ordersToday")
+.innerText = ordersToday;
+
+document.getElementById("revenue")
+.innerText =
+revenue.toFixed(2);
+
+document.getElementById("itemsSold")
+.innerText =
+itemsSold;
+
+const profitElement =
+document.getElementById("profitToday");
+
+if(profitElement){
+
+profitElement.innerText =
+totalProfit.toFixed(2);
+
+}
+
+/* =========================
+START
+========================= */
+
+document.getElementById("search")
+  .addEventListener("input", renderProducts);
+
+renderProducts();
+loadOrdersFromSupabase();
+renderCart();
+</script>
+
+</body>
+</html>
